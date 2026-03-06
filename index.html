@@ -1,0 +1,1726 @@
+<!DOCTYPE html> 
+<html lang="ja"> 
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医療をよくするアイデア＆お困りごと提案フォーム</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  background: #f2f8f5;
+  color: #333;
+  padding: 20px;
+  min-height: 100vh;
+}
+.container { max-width: 720px; margin: 0 auto; }
+
+/* ===== ヘッダー type A ===== */
+.header {
+  background: linear-gradient(135deg, #2d7a5f, #4caf88);
+  color: white;
+  padding: 24px 28px;
+  border-radius: 12px 12px 0 0;
+  text-align: center;
+}
+.header h1 { font-size: 1.4em; margin-bottom: 6px; }
+.header p  { font-size: 0.85em; opacity: 0.88; }
+.header-sub {
+  margin-top: 10px;
+  font-size: 0.80em;
+  opacity: 0.80;
+  background: rgba(255,255,255,0.15);
+  border-radius: 8px;
+  padding: 8px 14px;
+  line-height: 1.7;
+}
+
+/* ===== ステッパー ===== */
+.stepper {
+  display: flex;
+  background: white;
+  padding: 14px 20px;
+  gap: 4px;
+  align-items: center;
+  border-bottom: 1px solid #d4eddf;
+  overflow-x: auto;
+}
+.step-dot {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px; flex: 1; min-width: 44px;
+}
+.step-circle {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: #d4eddf;
+  color: #7fba9e;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75em; font-weight: bold;
+  transition: all 0.4s;
+}
+.step-circle.done   { background: #4caf88; color: white; }
+.step-circle.active { background: #2d7a5f; color: white; box-shadow: 0 0 0 4px #b0ddc8; }
+.step-label { font-size: 0.65em; color: #888; text-align: center; }
+.step-label.active { color: #2d7a5f; font-weight: bold; }
+.step-line { height: 2px; background: #d4eddf; flex: 0.3; border-radius: 1px; }
+.step-line.done { background: #4caf88; }
+
+/* ===== プログレスバー ===== */
+.progress-bar-wrap {
+  background: #edf7f2;
+  padding: 8px 20px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.82em; color: #2d7a5f;
+}
+.progress-bar-bg {
+  flex: 1; height: 8px;
+  background: #a8d8bb; border-radius: 4px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #4caf88, #82d4a8);
+  border-radius: 4px; transition: width 0.5s ease;
+}
+
+/* ===== ナビゲーター ===== */
+.navigator {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: white;
+  padding: 16px 20px;
+  border-bottom: 1px solid #edf7f2;
+  animation: fadeSlideIn 0.4s ease;
+}
+.nav-avatar {
+  font-size: 2.2em; flex-shrink: 0;
+  animation: bounce 1s ease infinite alternate;
+}
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-4px); }
+}
+.nav-bubble {
+  background: #edf7f2;
+  border-radius: 0 12px 12px 12px;
+  padding: 10px 14px;
+  font-size: 0.88em;
+  line-height: 1.6;
+  color: #2d7a5f;
+  position: relative;
+  flex: 1;
+}
+.nav-bubble::before {
+  content: '';
+  position: absolute; left: -8px; top: 10px;
+  border: 8px solid transparent;
+  border-right-color: #edf7f2;
+  border-left: 0;
+}
+
+/* ===== ステップブロック ===== */
+.block {
+  background: white;
+  border-left: 5px solid #4caf88;
+  border-radius: 0 0 8px 8px;
+  padding: 24px 28px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  display: none;
+  animation: fadeSlideIn 0.45s ease;
+}
+.block.active { display: block; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.block-title {
+  font-size: 1.05em; font-weight: bold;
+  color: #2d7a5f; margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #d4eddf;
+  display: flex; align-items: center; gap: 8px;
+}
+.block-title .badge {
+  font-size: 0.72em; background: #4caf88; color: white;
+  padding: 2px 10px; border-radius: 10px;
+}
+
+/* ===== 設問 ===== */
+.q-block { margin-bottom: 24px; }
+.q-label {
+  font-size: 0.93em; font-weight: bold;
+  margin-bottom: 6px; display: block; color: #2c3e50;
+}
+.q-label .req { color: #e57373; font-size: 0.82em; margin-left: 4px; }
+.q-hint { font-size: 0.79em; color: #888; margin-bottom: 8px; }
+
+/* ===== フィードバック ===== */
+.feedback-box {
+  margin-top: 8px; padding: 8px 12px;
+  border-radius: 6px; font-size: 0.82em;
+  line-height: 1.5; min-height: 0;
+  transition: all 0.3s; display: none;
+}
+.feedback-box.show { display: block; }
+.feedback-good    { background: #edf7f2; color: #2d7a5f; border-left: 3px solid #4caf88; }
+.feedback-neutral { background: #fef9e7; color: #9a7d0a; border-left: 3px solid #f0c040; }
+.feedback-tip     { background: #e8f5f0; color: #2d7a5f; border-left: 3px solid #82d4a8; }
+
+/* ===== フォーム部品 ===== */
+select, input[type="text"], textarea {
+  width: 100%; padding: 10px 13px;
+  border: 1.5px solid #c5d9cc; border-radius: 7px;
+  font-size: 0.92em; font-family: inherit;
+  background: #fdfefe; transition: border 0.2s, box-shadow 0.2s;
+}
+select:focus, input:focus, textarea:focus {
+  outline: none; border-color: #4caf88;
+  background: #edf7f2; box-shadow: 0 0 0 3px rgba(76,175,136,0.15);
+}
+textarea { resize: vertical; min-height: 80px; }
+
+/* ===== ラジオ・チェック ===== */
+.radio-group, .check-group {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.radio-group label, .check-group label {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 0.90em; cursor: pointer;
+  padding: 9px 14px;
+  border: 1.5px solid #d4eddf; border-radius: 8px;
+  transition: all 0.2s; background: #fdfefe;
+}
+.radio-group label:hover, .check-group label:hover {
+  background: #edf7f2; border-color: #a8d8bb;
+}
+.radio-group label.selected, .check-group label.selected {
+  background: #edf7f2; border-color: #4caf88;
+  box-shadow: 0 0 0 2px rgba(76,175,136,0.18);
+}
+.radio-group input, .check-group input {
+  margin-top: 2px; accent-color: #4caf88; flex-shrink: 0;
+}
+
+/* ===== その他テキスト ===== */
+.other-input-wrap {
+  display: none;
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: #f4fbf7;
+  border-radius: 6px;
+  border: 1.5px dashed #a8d8bb;
+  animation: fadeSlideIn 0.3s ease;
+}
+.other-input-wrap.show { display: block; }
+.other-input-wrap textarea { min-height: 60px; background: white; }
+
+/* ===== ボタン ===== */
+.nav-btn-row {
+  display: flex; gap: 12px;
+  justify-content: space-between;
+  margin-top: 28px; flex-wrap: wrap;
+}
+.btn-prev    { background: #dce5df; color: #5a6b5e; }
+.btn-next    { background: #4caf88; color: white; flex: 1; }
+.btn-preview { background: #2d7a5f; color: white; flex: 1; }
+.btn-reset   { background: #b2c5ba; color: white; }
+.btn-finish  { background: #2d7a5f; color: white; }
+button {
+  padding: 12px 22px; border: none; border-radius: 8px;
+  font-size: 0.95em; font-weight: bold; cursor: pointer;
+  font-family: inherit; transition: opacity 0.2s, transform 0.1s;
+}
+button:hover  { opacity: 0.88; }
+button:active { transform: scale(0.97); }
+
+/* ===== アニメーション ===== */
+.check-anim {
+  display: inline-block;
+  animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes popIn {
+  0%   { transform: scale(0); opacity: 0; }
+  80%  { transform: scale(1.3); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ===== モーダル共通 ===== */
+.modal-overlay {
+  display: none; position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.50); z-index: 1000;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: white; border-radius: 14px;
+  padding: 28px; max-width: 640px; width: 94%;
+  max-height: 88vh; overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.18);
+  animation: fadeSlideIn 0.35s ease;
+}
+.modal h2 { color: #2d7a5f; margin-bottom: 12px; font-size: 1.1em; }
+.modal pre {
+  background: #f4f8f6; padding: 14px; border-radius: 8px;
+  font-size: 0.81em; white-space: pre-wrap; line-height: 1.75;
+  font-family: 'Courier New', monospace; border: 1px solid #d4eddf;
+}
+.modal-btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.btn-mail  { background: #4caf88; color: white; }
+.btn-close { background: #b2c5ba; color: white; }
+
+/* ===== 感謝モーダル ===== */
+.thank-modal-overlay {
+  display: none; position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.55); z-index: 2000;
+  align-items: center; justify-content: center;
+}
+.thank-modal-overlay.active { display: flex; }
+.thank-modal {
+  background: white; border-radius: 20px;
+  padding: 44px 36px; max-width: 440px; width: 92%;
+  text-align: center;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.20);
+  animation: thankPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes thankPop {
+  0%   { opacity: 0; transform: scale(0.7); }
+  80%  { transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.thank-icon {
+  font-size: 4em; margin-bottom: 16px;
+  animation: iconBounce 0.6s 0.3s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+@keyframes iconBounce {
+  0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+  80%  { transform: scale(1.2) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.thank-title {
+  font-size: 1.45em; font-weight: bold;
+  color: #2d7a5f; margin-bottom: 12px;
+}
+.thank-body {
+  font-size: 0.92em; color: #555;
+  line-height: 1.9; margin-bottom: 16px;
+}
+.thank-body strong { color: #4caf88; }
+.thank-reply-box {
+  background: #edf7f2;
+  border-left: 4px solid #4caf88;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 0 0 24px;
+  font-size: 0.88em;
+  color: #2d7a5f;
+  text-align: left;
+  line-height: 1.7;
+}
+.thank-reply-box .reply-email {
+  font-weight: bold;
+  word-break: break-all;
+  color: #1a5c40;
+}
+.thank-btn-row { display: flex; flex-direction: column; gap: 10px; }
+.btn-new-idea {
+  background: linear-gradient(135deg, #2d7a5f, #4caf88);
+  color: white; padding: 13px 20px;
+  border: none; border-radius: 10px;
+  font-size: 0.95em; font-weight: bold;
+  cursor: pointer; font-family: inherit;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.btn-new-idea:hover  { opacity: 0.88; }
+.btn-new-idea:active { transform: scale(0.97); }
+.btn-just-close {
+  background: #ecf0f1; color: #777;
+  padding: 10px 20px;
+  border: none; border-radius: 10px;
+  font-size: 0.88em; cursor: pointer; font-family: inherit;
+  transition: opacity 0.2s;
+}
+.btn-just-close:hover { opacity: 0.75; }
+
+/* ===== 終了画面 ===== */
+.end-screen {
+  display: none;
+  background: white;
+  border-radius: 0 0 12px 12px;
+  padding: 56px 36px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  animation: fadeSlideIn 0.5s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+.end-screen.active { display: block; }
+.end-icon {
+  font-size: 4.5em;
+  margin-bottom: 20px;
+  animation: iconBounce 0.6s 0.2s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+.end-title {
+  font-size: 1.55em; font-weight: bold;
+  color: #2d7a5f; margin-bottom: 16px;
+}
+.end-divider {
+  width: 60px; height: 3px;
+  background: linear-gradient(90deg, #4caf88, #82d4a8);
+  border-radius: 2px; margin: 0 auto 28px;
+}
+.end-body {
+  font-size: 0.95em; color: #555;
+  line-height: 2.1; margin-bottom: 36px;
+}
+.end-body strong { color: #4caf88; }
+.btn-restart {
+  background: #edf7f2; color: #2d7a5f;
+  border: 2px solid #4caf88;
+  padding: 12px 32px; border-radius: 8px;
+  font-size: 0.93em; font-weight: bold;
+  cursor: pointer; font-family: inherit;
+  transition: all 0.2s;
+}
+.btn-restart:hover  { background: #d4eddf; }
+.btn-restart:active { transform: scale(0.97); }
+
+@media(max-width:600px){
+  .nav-btn-row { flex-direction: column; }
+  button { width: 100%; }
+  .stepper { gap: 2px; padding: 10px 8px; }
+  .step-label { font-size: 0.58em; }
+  .end-screen { padding: 40px 20px; }
+}
+
+/* ===== AI アシスト ===== */
+.ai-assist-wrap {
+  margin-top: 10px;
+}
+.btn-ai {
+  background: linear-gradient(135deg, #4a6fa5, #6b8fd4);
+  color: white;
+  font-size: 0.82em;
+  padding: 7px 16px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s, transform 0.1s;
+  font-family: inherit;
+  font-weight: bold;
+}
+.btn-ai:hover  { opacity: 0.85; }
+.btn-ai:active { transform: scale(0.97); }
+.btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+.ai-panel {
+  display: none;
+  margin-top: 10px;
+  background: #f0f4ff;
+  border: 1.5px solid #8aa8e8;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 0.87em;
+  line-height: 1.8;
+  color: #2c3e6a;
+  animation: fadeSlideIn 0.35s ease;
+}
+.ai-panel.show { display: block; }
+.ai-panel-header {
+  font-size: 0.8em;
+  color: #6b8fd4;
+  font-weight: bold;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ai-panel-body {
+  white-space: pre-wrap;
+  color: #2c3e6a;
+  margin-bottom: 10px;
+}
+.ai-panel-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-ai-apply {
+  background: #4a6fa5;
+  color: white;
+  font-size: 0.82em;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  transition: opacity 0.2s;
+}
+.btn-ai-apply:hover { opacity: 0.85; }
+.btn-ai-append {
+  background: #eef2ff;
+  color: #4a6fa5;
+  font-size: 0.82em;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1.5px solid #8aa8e8;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  transition: opacity 0.2s;
+}
+.btn-ai-dismiss {
+  background: #e8e8e8;
+  color: #888;
+  font-size: 0.82em;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s;
+}
+.ai-loading {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid #8aa8e8;
+  border-top-color: #4a6fa5;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>💡 医療をよくするアイデア＆お困りごと提案フォーム</h1>
+    <p>現場の気づきやアイデアをカタチにします。3〜5分で入力できます。</p>
+    <div class="header-sub">
+      📣 職種や経験年数は関係ありません。<br>
+      「なんとなく不便だな」と感じていることや、「こうだったらいいのに」というアイデアを、<br>
+      ぜひ気軽に教えてください。小さな声が、大きな改善につながります。
+    </div>
+  </div>
+
+  <!-- ステッパー -->
+  <div class="stepper" id="stepper">
+    <div class="step-dot">
+      <div class="step-circle active" id="sc0">1</div>
+      <div class="step-label active" id="sl0">基本情報</div>
+    </div>
+    <div class="step-line" id="line0"></div>
+    <div class="step-dot">
+      <div class="step-circle" id="sc1">2</div>
+      <div class="step-label" id="sl1">困りごと</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot">
+      <div class="step-circle" id="sc2">3</div>
+      <div class="step-label" id="sl2">今の対応</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot">
+      <div class="step-circle" id="sc3">4</div>
+      <div class="step-label" id="sl3">アイデア</div>
+    </div>
+    <div class="step-line" id="line3"></div>
+    <div class="step-dot">
+      <div class="step-circle" id="sc4">5</div>
+      <div class="step-label" id="sl4">期待効果</div>
+    </div>
+  </div>
+
+  <!-- プログレスバー -->
+  <div class="progress-bar-wrap" id="progressWrap">
+    <span id="progress-label">0 / 14 項目入力済み</span>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- ナビゲーター -->
+  <div class="navigator" id="navigator">
+    <div class="nav-avatar">🌱</div>
+    <div class="nav-bubble" id="navBubble">
+      こんにちは！現場のアイデアやお困りごとを教えてください。<br>
+      まず、<strong>あなたの基本情報</strong>から始めましょう。気軽に入力してください😊
+    </div>
+  </div>
+
+  <form id="ideaForm" novalidate>
+
+    <!-- ステップ1：基本情報 -->
+    <div class="block active" id="step0">
+      <div class="block-title">📋 第1ステップ：基本情報</div>
+      <div class="q-block">
+        <label class="q-label">Q1. 所属部署 <span class="req">★必須</span></label>
+        <select id="q1" required onchange="onSelectChange('q1')">
+          <option value="">-- 選択してください --</option>
+          <option>GICU</option><option>手術室</option><option>外来</option>
+          <option>病棟</option><option>リハビリテーション科</option><option>薬剤部</option>
+          <option>放射線科</option><option>臨床検査部</option>
+          <option>医療情報・システム部門</option><option>臨床研究支援センター</option>
+          <option>事務部門</option><option>その他</option>
+        </select>
+        <div class="feedback-box feedback-good" id="fb-q1"></div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q2. 氏名 <span class="req">★必須</span></label>
+        <div class="q-hint">👤 フルネームでご記入ください（検討結果のご連絡に使用します）</div>
+        <input type="text" id="q2" placeholder="例：山田 太郎" oninput="onTextInput('q2')" required>
+        <div class="feedback-box" id="fb-q2"></div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q2-b. 返信用メールアドレス <span class="req">★必須</span></label>
+        <div class="q-hint">📧 アイデアの検討結果をこちらのアドレスにご返信します</div>
+        <input type="text" id="q2b" placeholder="例：yamada.taro@example.com" oninput="onEmailInput('q2b')" required>
+        <div class="feedback-box" id="fb-q2b"></div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q3. 職種 <span class="req">★必須</span></label>
+        <div class="radio-group" id="q3">
+          <label><input type="radio" name="q3" value="医師" onchange="onRadioChange('q3')"> 医師</label>
+          <label><input type="radio" name="q3" value="看護師" onchange="onRadioChange('q3')"> 看護師</label>
+          <label><input type="radio" name="q3" value="薬剤師" onchange="onRadioChange('q3')"> 薬剤師</label>
+          <label><input type="radio" name="q3" value="臨床工学技士" onchange="onRadioChange('q3')"> 臨床工学技士</label>
+          <label><input type="radio" name="q3" value="理学療法士・作業療法士" onchange="onRadioChange('q3')"> 理学療法士・作業療法士</label>
+          <label><input type="radio" name="q3" value="事務職" onchange="onRadioChange('q3')"> 事務職</label>
+          <label><input type="radio" name="q3" value="その他" onchange="onRadioChange('q3')"> その他</label>
+        </div>
+        <div class="feedback-box" id="fb-q3"></div>
+      </div>
+      <div class="nav-btn-row">
+        <button type="button" class="btn-next" onclick="goNext(0)">次へ：困りごとを教える →</button>
+      </div>
+    </div>
+
+    <!-- ステップ2：現場の困りごと -->
+    <div class="block" id="step1">
+      <div class="block-title">🔍 第2ステップ：現場の困りごと <span class="badge">P：対象・背景</span></div>
+      <div class="q-block">
+        <label class="q-label">Q4. 誰が一番困っていますか？ <span class="req">★必須</span></label>
+        <div class="q-hint">💡 一番近いものを選んでください</div>
+        <div class="radio-group" id="q4">
+          <label><input type="radio" name="q4" value="患者さん" onchange="onRadioChange('q4')"> 患者さん</label>
+          <label><input type="radio" name="q4" value="自分自身・自部署のスタッフ" onchange="onRadioChange('q4')"> 自分自身・自部署のスタッフ</label>
+          <label><input type="radio" name="q4" value="他部署のスタッフ" onchange="onRadioChange('q4')"> 他部署のスタッフ</label>
+          <label><input type="radio" name="q4" value="病院全体" onchange="onRadioChange('q4')"> 病院全体</label>
+        </div>
+        <div class="feedback-box" id="fb-q4"></div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q5. どのくらいの頻度で起きていますか？ <span class="req">★必須</span></label>
+        <div class="radio-group" id="q5">
+          <label><input type="radio" name="q5" value="毎日複数回" onchange="onRadioChange('q5')"> 毎日複数回</label>
+          <label><input type="radio" name="q5" value="毎日1回程度" onchange="onRadioChange('q5')"> 毎日1回程度</label>
+          <label><input type="radio" name="q5" value="週に数回" onchange="onRadioChange('q5')"> 週に数回</label>
+          <label><input type="radio" name="q5" value="月に数回" onchange="onRadioChange('q5')"> 月に数回</label>
+          <label><input type="radio" name="q5" value="稀だが発生すると重大" onchange="onRadioChange('q5')"> 稀だが発生すると重大（ハイリスク）</label>
+        </div>
+        <div class="feedback-box" id="fb-q5"></div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q6. どのような困りごとや影響がありますか？ <span class="req">★必須</span>（複数選択可）</label>
+        <div class="check-group" id="q6">
+          <label><input type="checkbox" name="q6" value="医療安全の低下（インシデントリスクなど）" onchange="onCheckChange('q6')"> 医療安全の低下（インシデントリスクなど）</label>
+          <label><input type="checkbox" name="q6" value="業務時間の圧迫（残業・無駄な転記作業など）" onchange="onCheckChange('q6')"> 業務時間の圧迫（残業・無駄な転記作業など）</label>
+          <label><input type="checkbox" name="q6" value="患者さんの苦痛・QOL低下（痛み、離床の遅れなど）" onchange="onCheckChange('q6')"> 患者さんの苦痛・QOL低下（痛み、離床の遅れなど）</label>
+          <label><input type="checkbox" name="q6" value="スタッフの身体的・精神的負担" onchange="onCheckChange('q6')"> スタッフの身体的・精神的負担</label>
+          <label><input type="checkbox" name="q6" value="物品やコストの無駄" onchange="onCheckChange('q6')"> 物品やコストの無駄</label>
+          <label><input type="checkbox" name="q6" value="その他" id="q6-other-check"
+                        onchange="onCheckChange('q6'); toggleOtherInput('q6-other-check','q6-other-wrap')"> その他</label>
+        </div>
+        <div class="other-input-wrap" id="q6-other-wrap">
+          <div class="q-hint" style="margin-bottom:6px;">📝 具体的にどのような困りごとか教えてください</div>
+          <textarea id="q6-other-text" placeholder="例：記録の転記ミスが起きやすい、情報共有に時間がかかる など" oninput="updateProgress()"></textarea>
+        </div>
+        <div class="feedback-box" id="fb-q6"></div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q7. 具体的にどんな場面で困りますか？</label>
+        <div class="q-hint">💬 「いつ・どこで・誰が・何が起きるか」を思いつくまま書いてみてください</div>
+        <textarea id="q7" placeholder="例：術後、患者さんが複数ルートを持ったまま歩行する際、チューブが引っかかりやすい"
+                  oninput="onTextareaInput('q7')"></textarea>
+        <div class="feedback-box" id="fb-q7"></div>
+
+        <div class="ai-assist-wrap">
+          <button type="button" class="btn-ai" onclick="aiAssist('q7')">✨ AIにアシストしてもらう</button>
+          <div class="ai-panel" id="ai-panel-q7">
+            <div class="ai-panel-header">🤖 AIの提案（困りごとの場面）</div>
+            <div class="ai-panel-body" id="ai-body-q7"></div>
+            <div class="ai-panel-btns">
+              <button type="button" class="btn-ai-apply"  onclick="aiApply('q7', false)">✅ これを使う（置き換え）</button>
+              <button type="button" class="btn-ai-append" onclick="aiApply('q7', true)">➕ 末尾に追記</button>
+              <button type="button" class="btn-ai-dismiss" onclick="aiDismiss('q7')">✖ 閉じる</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-btn-row">
+        <button type="button" class="btn-prev" onclick="goPrev(1)">← 戻る</button>
+        <button type="button" class="btn-next" onclick="goNext(1)">次へ：今の対応を教える →</button>
+      </div>
+    </div>
+
+    <!-- ステップ3：現在の対応 -->
+    <div class="block" id="step2">
+      <div class="block-title">🔄 第3ステップ：今の対応とその限界 <span class="badge">C：比較対照</span></div>
+      <div class="q-block">
+        <label class="q-label">Q8. 今はどのように工夫して対応していますか？</label>
+        <div class="q-hint">💡 「とりあえず〇〇している」という程度でも大丈夫です</div>
+        <textarea id="q8" placeholder="例：チューブをまとめてテープで留めている、スタッフが常に付き添う など"
+                  oninput="onTextareaInput('q8')"></textarea>
+        <div class="feedback-box" id="fb-q8"></div>
+
+        <div class="ai-assist-wrap">
+          <button type="button" class="btn-ai" onclick="aiAssist('q8')">✨ AIにアシストしてもらう</button>
+          <div class="ai-panel" id="ai-panel-q8">
+            <div class="ai-panel-header">🤖 AIの提案（今の対応）</div>
+            <div class="ai-panel-body" id="ai-body-q8"></div>
+            <div class="ai-panel-btns">
+              <button type="button" class="btn-ai-apply"  onclick="aiApply('q8', false)">✅ これを使う（置き換え）</button>
+              <button type="button" class="btn-ai-append" onclick="aiApply('q8', true)">➕ 末尾に追記</button>
+              <button type="button" class="btn-ai-dismiss" onclick="aiDismiss('q8')">✖ 閉じる</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q9. 今のやり方で「うまくいっていない点」はありますか？（複数選択可）</label>
+        <div class="q-hint">📝 思い当たるものがあれば選んでください</div>
+        <div class="check-group" id="q9">
+          <label><input type="checkbox" name="q9" value="手作業が多くて時間がかかる" onchange="onCheckChange('q9')"> 手作業が多くて時間がかかる</label>
+          <label><input type="checkbox" name="q9" value="人によってやり方や精度にばらつきが出る" onchange="onCheckChange('q9')"> 人によってやり方や精度にばらつきが出る</label>
+          <label><input type="checkbox" name="q9" value="根本的な解決（安全確保など）になっていない" onchange="onCheckChange('q9')"> 根本的な解決（安全確保など）になっていない</label>
+          <label><input type="checkbox" name="q9" value="消耗品費などのコストがかかる" onchange="onCheckChange('q9')"> 消耗品費などのコストがかかる</label>
+          <label><input type="checkbox" name="q9" value="スタッフへの教育コストが高い" onchange="onCheckChange('q9')"> スタッフへの教育コストが高い</label>
+        </div>
+        <div class="feedback-box" id="fb-q9"></div>
+      </div>
+      <div class="nav-btn-row">
+        <button type="button" class="btn-prev" onclick="goPrev(2)">← 戻る</button>
+        <button type="button" class="btn-next" onclick="goNext(2)">次へ：アイデアを教える →</button>
+      </div>
+    </div>
+
+    <!-- ステップ4：アイデア -->
+    <div class="block" id="step3">
+      <div class="block-title">💡 第4ステップ：あなたのアイデア・ひらめき <span class="badge">I：介入</span></div>
+      <div class="q-block">
+        <label class="q-label">Q10. 「こんなものがあれば解決しそう」というアイデアを教えてください <span class="req">★必須</span></label>
+        <div class="q-hint">💭 完成したアイデアでなくて大丈夫！「なんとなくこんな感じ…」という段階でも、ぜひ聞かせてください。あなたの現場感覚が一番大切です。</div>
+        <textarea id="q10" rows="5" placeholder="思いつくまま、自由に書いてみてください。どんな小さなアイデアでも歓迎します。"
+                  oninput="onIdeaInput()" required></textarea>
+        <div class="feedback-box" id="fb-q10"></div>
+
+        <div class="ai-assist-wrap">
+          <button type="button" class="btn-ai" onclick="aiAssist('q10')">✨ AIにアシストしてもらう</button>
+          <div class="ai-panel" id="ai-panel-q10">
+            <div class="ai-panel-header">🤖 AIの提案（アイデア）</div>
+            <div class="ai-panel-body" id="ai-body-q10"></div>
+            <div class="ai-panel-btns">
+              <button type="button" class="btn-ai-apply"  onclick="aiApply('q10', false)">✅ これを使う（置き換え）</button>
+              <button type="button" class="btn-ai-append" onclick="aiApply('q10', true)">➕ 末尾に追記</button>
+              <button type="button" class="btn-ai-dismiss" onclick="aiDismiss('q10')">✖ 閉じる</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q11. アイデアのカテゴリー（一番近いもの） <span class="req">★必須</span></label>
+        <div class="q-hint">⚡ 一番近いものを選んでください</div>
+        <div class="radio-group" id="q11">
+          <label><input type="radio" name="q11" value="医療機器・器具の新規開発や改良" onchange="onRadioChange('q11')"> 🔧 医療機器・器具の新規開発や改良</label>
+          <label><input type="radio" name="q11" value="アプリ・RPAによる業務自動化・電子化" onchange="onRadioChange('q11')"> 💻 アプリ・RPA（UiPathなど）による業務自動化・電子化</label>
+          <label><input type="radio" name="q11" value="既存製品の新しい使い方（転用・適応外使用など）" onchange="onRadioChange('q11')"> ♻️ 既存製品の新しい使い方（転用・適応外使用など）</label>
+          <label><input type="radio" name="q11" value="運用ルールやマニュアルの変更" onchange="onRadioChange('q11')"> 📄 運用ルールやマニュアルの変更</label>
+        </div>
+        <div class="feedback-box" id="fb-q11"></div>
+      </div>
+      <div class="nav-btn-row">
+        <button type="button" class="btn-prev" onclick="goPrev(3)">← 戻る</button>
+        <button type="button" class="btn-next" onclick="goNext(3)">次へ：期待できる効果 →</button>
+      </div>
+    </div>
+
+    <!-- ステップ5：期待される効果 -->
+    <div class="block" id="step4">
+      <div class="block-title">📊 第5ステップ：期待できる効果 <span class="badge">O：アウトカム</span></div>
+      <div class="q-block">
+        <label class="q-label">Q12. このアイデアが実現すると、何が改善しそうですか？ <span class="req">★必須</span>（複数選択可）</label>
+        <div class="check-group" id="q12">
+          <label><input type="checkbox" name="q12" value="インシデント件数の減少（医療安全の向上）" onchange="onCheckChange('q12')"> 🛡️ インシデント件数の減少（医療安全の向上）</label>
+          <label><input type="checkbox" name="q12" value="業務時間・記録時間の短縮" onchange="onCheckChange('q12')"> ⏱️ 業務時間・記録時間の短縮</label>
+          <label><input type="checkbox" name="q12" value="患者さんの回復促進（早期離床・QOL向上など）" onchange="onCheckChange('q12')"> 🏃 患者さんの回復促進（早期離床・QOL向上など）</label>
+          <label><input type="checkbox" name="q12" value="コスト削減（物品費・人件費など）" onchange="onCheckChange('q12')"> 💴 コスト削減（物品費・人件費など）</label>
+          <label><input type="checkbox" name="q12" value="スタッフの負担軽減・満足度向上" onchange="onCheckChange('q12')"> 😊 スタッフの負担軽減・満足度向上</label>
+          <label><input type="checkbox" name="q12" value="その他" id="q12-other-check"
+                        onchange="onCheckChange('q12'); toggleOtherInput('q12-other-check','q12-other-wrap')"> その他</label>
+        </div>
+        <div class="other-input-wrap" id="q12-other-wrap">
+          <div class="q-hint" style="margin-bottom:6px;">📝 どのような改善が期待できるか教えてください</div>
+          <textarea id="q12-other-text" placeholder="例：患者満足度の向上、スタッフ間のコミュニケーション改善 など" oninput="updateProgress()"></textarea>
+        </div>
+        <div class="feedback-box" id="fb-q12"></div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q13. どのくらい良くなりそうか、わかる範囲で教えてください</label>
+        <div class="q-hint">💬 記入例：1日あたり1時間の業務削減 / インシデントが半減 / 術後離床が1日早まる など<br>数字じゃなくても「体感的に楽になる」程度で大丈夫です</div>
+        <textarea id="q13" placeholder="思いつく範囲で書いてください。数値がなくても問題ありません。"
+                  oninput="onTextareaInput('q13')"></textarea>
+        <div class="feedback-box" id="fb-q13"></div>
+
+        <div class="ai-assist-wrap">
+          <button type="button" class="btn-ai" onclick="aiAssist('q13')">✨ AIにアシストしてもらう</button>
+          <div class="ai-panel" id="ai-panel-q13">
+            <div class="ai-panel-header">🤖 AIの提案（期待される効果）</div>
+            <div class="ai-panel-body" id="ai-body-q13"></div>
+            <div class="ai-panel-btns">
+              <button type="button" class="btn-ai-apply"  onclick="aiApply('q13', false)">✅ これを使う（置き換え）</button>
+              <button type="button" class="btn-ai-append" onclick="aiApply('q13', true)">➕ 末尾に追記</button>
+              <button type="button" class="btn-ai-dismiss" onclick="aiDismiss('q13')">✖ 閉じる</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">Q14. 参考になる写真・資料があればメールに添付してください（任意）</label>
+        <div class="q-hint">📎 現在の問題の様子、参考にしたい製品画像、手書きスケッチなど（JPG・PNG・PDF対応）をメール送信時に直接添付してください。</div>
+      </div>
+      <div class="nav-btn-row">
+        <button type="button" class="btn-prev" onclick="goPrev(4)">← 戻る</button>
+        <button type="button" class="btn-preview" onclick="showPreview()">👁️ 内容を確認して送信</button>
+      </div>
+      <div style="display:flex; gap:12px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+        <button type="button" class="btn-reset"  onclick="resetForm()">🔄 最初からやり直す</button>
+        <button type="button" class="btn-finish" onclick="showEndScreen()">✅ 終了</button>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- 終了画面 -->
+  <div class="end-screen" id="endScreen">
+    <div class="end-icon">🌿</div>
+    <div class="end-title">ありがとうございました</div>
+    <div class="end-divider"></div>
+    <div class="end-body">
+      現場からの小さな声が、<strong>医療をよりよくするための大切な一歩</strong>です。<br>
+      担当部署にて内容を確認し、<strong>検討結果をメールにてご連絡</strong>いたします。<br><br>
+      また気になることや新しいアイデアが浮かんだときは、<br>
+      いつでも気軽に投稿してください。💚
+    </div>
+    <button type="button" class="btn-restart" onclick="restartFromEnd()">
+      🔄 新しいアイデアを提案する
+    </button>
+  </div>
+
+</div><!-- /container -->
+
+<!-- プレビュー＆送信モーダル -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal">
+    <h2>📋 入力内容の確認</h2>
+    <p style="font-size:0.85em;color:#666;margin-bottom:12px;">以下の内容で提出します。送信方法を選んでください。</p>
+    <pre id="previewText"></pre>
+    <div id="picoBox" style="margin-top:14px; padding:14px; background:#edf7f2; border-radius:8px;
+         font-size:0.83em; line-height:1.9; border-left:4px solid #4caf88; display:none;">
+      <strong>🔬 自動まとめ：アイデア実現のためのたたき台（PICO）</strong><br>
+      <span style="font-size:0.82em;color:#555;">※ あなたの入力内容をもとに自動で整理しました。このまま研究や開発の検討に活用させていただきます。</span><br><br>
+      <span id="picoContent"></span>
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn-mail"  onclick="showSurveyFromPreview()">✉️ メールで送信</button>
+      <button class="btn-close" onclick="closePreviewAndThank()">✖ 閉じる</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- 感謝メッセージモーダル -->
+<div class="thank-modal-overlay" id="thankModal">
+  <div class="thank-modal">
+    <div class="thank-icon">🎉</div>
+    <div class="thank-title">ありがとうございました！</div>
+    <div class="thank-body">
+      <strong id="thank-name-label"></strong><br>
+      あなたの現場からの声が、<br>
+      <strong>医療をよりよくするための第一歩</strong>になります。<br><br>
+      いただいたアイデアは担当部署にて内容を確認し、<br>
+      <strong>検討結果を登録いただいたメールアドレスへご連絡</strong>いたします。<br>
+      しばらくお待ちください😊
+    </div>
+    <div class="thank-reply-box">
+      📧 返信先：<span class="reply-email" id="thank-reply-email"></span>
+    </div>
+        <p id="close-countdown-wrap" style="font-size:0.82em; color:#888; margin-bottom:12px;">
+      <span id="close-countdown">30</span> 秒後に自動的に閉じます
+    </p>
+    <div class="thank-btn-row">
+      <button class="btn-new-idea" onclick="startNewIdea()">💡 新しいアイデアを提案する</button>
+      <button class="btn-just-close" onclick="closeThankModal()">このまま閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  設定
+// ============================================================
+const MAIL_TO = 'ns.morizo@gmail.com';
+let startTime = null;
+  ['sq1','sq2','sq4','sq5'].forEach(n => document.querySelectorAll(`input[name="${n}"]`).forEach(r => r.checked = false));
+  document.querySelectorAll('input[name="sq3"]').forEach(r => r.checked = false);
+  for (let i = 1; i <= 10; i++) document.querySelectorAll(`input[name="sus${i}"]`).forEach(r => r.checked = false);
+  // survey form cleared (removed)
+
+const NAME_NG_WORDS = ['匿名', '無記名', 'anonymous', 'anon', '名無し', 'なし', 'ない', 'none', 'no name'];
+
+// ============================================================
+//  UI要素の表示・非表示ヘルパー
+// ============================================================
+const FORM_UI_IDS = ['stepper', 'progressWrap', 'navigator', 'ideaForm'];
+
+function hideFormUI() {
+  FORM_UI_IDS.forEach(id => { document.getElementById(id).style.display = 'none'; });
+}
+function showFormUI() {
+  FORM_UI_IDS.forEach(id => { document.getElementById(id).style.display = ''; });
+}
+
+// ============================================================
+//  ステップ管理
+// ============================================================
+let currentStep = 0;
+const TOTAL_STEPS = 5;
+
+const NAV_MESSAGES = [
+  'こんにちは！現場のアイデアやお困りごとを教えてください。<br>まず、<strong>あなたの基本情報</strong>から始めましょう。気軽に入力してください😊',
+  'ありがとうございます！✨<br>次は<strong>現場で困っていること</strong>を教えてください。「誰が」「どんな頻度で」困っているかを、思いつくまま教えてもらえると助かります。',
+  'よく伝わってきます！👍<br>次は<strong>今どのように対応しているか</strong>を教えてください。「とりあえずこうしている」という工夫も、立派な情報です。',
+  'ここからが一番の見どころです！💡<br><strong>あなたが思い描くアイデア</strong>を聞かせてください。どんな小さなひらめきでも大歓迎。完成していなくて大丈夫です！',
+  'アイデア、ありがとうございます！🎉<br>最後に<strong>どんな効果が期待できそうか</strong>を教えてください。数値で書けるとより伝わりやすいですが、感覚的な表現でも問題ありません。'
+];
+
+function showStep(step) {
+  document.querySelectorAll('.block').forEach((b, i) => {
+    b.classList.toggle('active', i === step);
+  });
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const sc = document.getElementById(`sc${i}`);
+    const sl = document.getElementById(`sl${i}`);
+    sc.className = 'step-circle';
+    sl.className = 'step-label';
+    if (i < step)        { sc.classList.add('done'); sc.innerHTML = '<span class="check-anim">✓</span>'; }
+    else if (i === step) { sc.classList.add('active'); sc.textContent = i + 1; sl.classList.add('active'); }
+    else                 { sc.textContent = i + 1; }
+    if (i < TOTAL_STEPS - 1) {
+      document.getElementById(`line${i}`).className = 'step-line' + (i < step ? ' done' : '');
+    }
+  }
+  document.getElementById('navBubble').innerHTML = NAV_MESSAGES[step];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  currentStep = step;
+}
+
+// ============================================================
+//  ステップ検証
+// ============================================================
+function isNGName(val) {
+  return NAME_NG_WORDS.some(w => val.toLowerCase() === w.toLowerCase());
+}
+
+const STEP_REQUIRED = [
+  () => {
+    const errs = [];
+    if (!getVal('q1')) errs.push('Q1 所属部署');
+    const nameVal = getVal('q2');
+    if (!nameVal) {
+      errs.push('Q2 氏名');
+    } else if (isNGName(nameVal)) {
+      errs.push('Q2 氏名（匿名での受付はできません。お名前をご記入ください）');
+    }
+    const emailVal = getVal('q2b');
+    if (!emailVal) {
+      errs.push('Q2-b 返信用メールアドレス');
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      errs.push('Q2-b メールアドレスの形式が正しくありません');
+    }
+    if (!getRadio('q3')) errs.push('Q3 職種');
+    return errs;
+  },
+  () => {
+    const errs = [];
+    if (!getRadio('q4'))              errs.push('Q4 困っている対象');
+    if (!getRadio('q5'))              errs.push('Q5 発生頻度');
+    if (getChecks('q6').length === 0) errs.push('Q6 困りごと・影響');
+    return errs;
+  },
+  () => [],
+  () => {
+    const errs = [];
+    if (!getVal('q10'))   errs.push('Q10 アイデア');
+    if (!getRadio('q11')) errs.push('Q11 カテゴリー');
+    return errs;
+  },
+  () => {
+    const errs = [];
+    if (getChecks('q12').length === 0) errs.push('Q12 期待できる効果');
+    return errs;
+  }
+];
+
+function goNext(step) {
+  const errs = STEP_REQUIRED[step]();
+  if (errs.length > 0) {
+    alert('⚠️ 以下の必須項目を確認してください：\n\n' + errs.join('\n'));
+    return;
+  }
+  sendLog('step_moved', step + 2);  // ← 現在ステップ(0始まり) + 2 = 1始まりの次ステップ
+  showStep(step + 1);
+}
+function goPrev(step) { showStep(step - 1); }
+
+// ============================================================
+//  ユーティリティ
+// ============================================================
+function getVal(id)    { return (document.getElementById(id)||{value:''}).value.trim(); }
+function getRadio(nm)  { const el = document.querySelector(`input[name="${nm}"]:checked`); return el ? el.value : ''; }
+function getChecks(nm) { return [...document.querySelectorAll(`input[name="${nm}"]:checked`)].map(e=>e.value); }
+
+function getQ6Values() {
+  return getChecks('q6').map(v => {
+    if (v === 'その他') {
+      const other = getVal('q6-other-text');
+      return other ? `その他（${other}）` : 'その他';
+    }
+    return v;
+  });
+}
+function getQ12Values() {
+  return getChecks('q12').map(v => {
+    if (v === 'その他') {
+      const other = getVal('q12-other-text');
+      return other ? `その他（${other}）` : 'その他';
+    }
+    return v;
+  });
+}
+
+function showFeedback(id, msg, type) {
+  const el = document.getElementById(`fb-${id}`);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `feedback-box feedback-${type} show`;
+}
+function hideFeedback(id) {
+  const el = document.getElementById(`fb-${id}`);
+  if (el) { el.className = 'feedback-box'; el.textContent = ''; }
+}
+function highlightSelected(groupId) {
+  document.querySelectorAll(`#${groupId} label`).forEach(lbl => {
+    lbl.classList.toggle('selected', lbl.querySelector('input').checked);
+  });
+}
+function highlightChecked(groupId) {
+  document.querySelectorAll(`#${groupId} label`).forEach(lbl => {
+    lbl.classList.toggle('selected', lbl.querySelector('input').checked);
+  });
+}
+function toggleOtherInput(checkId, wrapId) {
+  const checked = document.getElementById(checkId).checked;
+  const wrap = document.getElementById(wrapId);
+  wrap.classList.toggle('show', checked);
+  if (!checked) {
+    const ta = wrap.querySelector('textarea');
+    if (ta) ta.value = '';
+  }
+}
+
+// ============================================================
+//  プログレスバー（14項目）
+// ============================================================
+function updateProgress() {
+  if (!startTime) startTime = new Date();
+  const items = [
+    getVal('q1'), getVal('q2'), getVal('q2b'),
+    getRadio('q3'), getRadio('q4'),
+    getRadio('q5'), getChecks('q6').length > 0 ? '1' : '',
+    getVal('q7'), getVal('q8'), getChecks('q9').length > 0 ? '1' : '',
+    getVal('q10'), getRadio('q11'), getChecks('q12').length > 0 ? '1' : '', getVal('q13')
+  ];
+  const filled = items.filter(v => v !== '').length;
+  document.getElementById('progress-label').textContent = `${filled} / 14 項目入力済み`;
+  document.getElementById('progressFill').style.width = `${Math.round(filled / 14 * 100)}%`;
+}
+document.addEventListener('change', updateProgress);
+document.addEventListener('input',  updateProgress);
+
+// ============================================================
+//  フィードバック関数群
+// ============================================================
+function onSelectChange(id) {
+  const v = getVal(id);
+  if (v) showFeedback(id, `✅ 「${v}」で登録します！`, 'good');
+  else   hideFeedback(id);
+}
+
+function onTextInput(id) {
+  const v = getVal(id);
+  if (!v) { hideFeedback(id); return; }
+  if (isNGName(v)) {
+    showFeedback(id, '⚠️ 匿名での受付はできません。お名前をフルネームでご記入ください。', 'neutral');
+    return;
+  }
+  if (v.length < 2) {
+    showFeedback(id, '✏️ お名前をフルネームでご記入ください。', 'neutral');
+    return;
+  }
+  showFeedback(id, `✅ ${v} さん、よろしくお願いします！`, 'good');
+}
+
+function onEmailInput(id) {
+  const v = getVal(id);
+  if (!v) { hideFeedback(id); return; }
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if (isEmail) {
+    showFeedback(id, `✅ 「${v}」に検討結果をお送りします！`, 'good');
+  } else {
+    showFeedback(id, '⚠️ メールアドレスの形式を確認してください（例：yamada@example.com）', 'neutral');
+  }
+}
+
+function onRadioChange(name) {
+  highlightSelected(name);
+  const v = getRadio(name);
+  const feedbackMap = {
+    q3: {
+      '医師':'🩺 医師の目線でのアイデア、大変参考になります！',
+      '看護師':'💉 看護師さんの現場感覚には、大切な気づきがたくさんあります！',
+      '薬剤師':'💊 薬剤師さんの専門的な視点が、解決のヒントになることも。',
+      '臨床工学技士':'⚙️ 機器・システム系のご意見も、ぜひ聞かせてください！',
+      '理学療法士・作業療法士':'🏃 リハビリ現場ならではの知恵、ぜひ教えてください！',
+      '事務職':'📋 事務・管理系の改善アイデアも、とても重要です！',
+      'その他':'👤 どんな立場からの声も、大切に受け取ります！'
+    },
+    q4: {
+      '患者さん':'🏥 患者さんのことを考えたアイデア、大切にします！',
+      '自分自身・自部署のスタッフ':'👥 現場で働く方々の声が、改善の出発点です！',
+      '他部署のスタッフ':'🤝 部署をまたいだ連携改善のきっかけになるかもしれません。',
+      '病院全体':'🏢 病院全体の仕組みを変えるアイデアは、大きな影響力があります！'
+    },
+    q5: {
+      '毎日複数回':'🔴 毎日複数回とは、かなり大変な状況ですね。早めの対策が必要そうです。',
+      '毎日1回程度':'🟠 毎日起きているなら、きちんと対処する必要がありますね。',
+      '週に数回':'🟡 週に数回でも、積み重なると大きな負担になりますね。',
+      '月に数回':'🟢 頻度は低くても、事前に対策しておく価値はあります。',
+      '稀だが発生すると重大':'⚠️ 起きたときの影響が大きいなら、優先度の高い課題です！'
+    },
+    q11: {
+      '医療機器・器具の新規開発や改良':'🔧 機器・器具系のアイデアですね！専門担当者と一緒に検討します。',
+      'アプリ・RPAによる業務自動化・電子化':'💻 デジタル化・自動化のアイデアですね！情報システム担当と連携します。',
+      '既存製品の新しい使い方（転用・適応外使用など）':'♻️ 既存品の新しい活用方法ですね！薬事確認も含めて検討します。',
+      '運用ルールやマニュアルの変更':'📄 運用の見直しですね。比較的早く実行できる可能性があります！'
+    }
+  };
+  const msg = (feedbackMap[name] || {})[v];
+  if (msg) showFeedback(name, msg, 'good');
+}
+
+function onCheckChange(name) {
+  highlightChecked(name);
+  const checks = getChecks(name);
+  if (name === 'q6') {
+    if (checks.length === 0) { hideFeedback('q6'); return; }
+    const hasOther = checks.includes('その他');
+    if (checks.length === 1 && hasOther)
+      showFeedback('q6', '📝 下の欄に具体的な内容を記入してください。', 'tip');
+    else if (checks.length === 1)
+      showFeedback('q6', `✅ 「${checks[0]}」を選択しました。他にも当てはまるものがあれば追加してください。`, 'good');
+    else if (checks.length >= 3)
+      showFeedback('q6', `⚡ ${checks.length}つの問題が重なっているんですね。一つのアイデアで複数が改善されると、とても価値があります！`, 'tip');
+    else
+      showFeedback('q6', `✅ ${checks.length}つ選択済み。他にもあれば追加してください。`, 'good');
+  }
+  if (name === 'q9') {
+    if (checks.length === 0) { hideFeedback('q9'); return; }
+    showFeedback('q9', `✅ ${checks.length}つ選択。今の対応の限界がよくわかります。その分、改善の余地が大きいですね！`, 'good');
+  }
+  if (name === 'q12') {
+    if (checks.length === 0) { hideFeedback('q12'); return; }
+    const hasOther = checks.includes('その他');
+    if (checks.length === 1 && hasOther)
+      showFeedback('q12', '📝 下の欄に期待される効果を記入してください。', 'tip');
+    else if (checks.length === 1)
+      showFeedback('q12', `✅ 「${checks[0]}」を選択。この効果を目標に、一緒に検討を進めます！`, 'good');
+    else if (checks.length >= 3)
+      showFeedback('q12', `🚀 ${checks.length}つの改善効果が期待できる、インパクトの大きいアイデアですね！`, 'good');
+    else
+      showFeedback('q12', `✅ ${checks.length}つの改善効果を見込んでいます！`, 'good');
+  }
+}
+
+function onTextareaInput(id) {
+  const v = getVal(id); if (!v) { hideFeedback(id); return; }
+  const len = v.length;
+  if (id === 'q7') {
+    if (len < 20)      showFeedback('q7', '✏️ もう少し詳しく教えてもらえますか？「いつ・どこで・誰が・何が起きる」を意識すると伝わりやすいです。', 'neutral');
+    else if (len < 50) showFeedback('q7', '📝 いい感じです！もう少し具体的な状況を加えると、より伝わりやすくなります。', 'tip');
+    else               showFeedback('q7', '✅ 具体的で分かりやすい場面の説明です！', 'good');
+  }
+  if (id === 'q8') {
+    if (len < 15) showFeedback('q8', '✏️ 現在の対応を少し詳しく教えてください。', 'neutral');
+    else          showFeedback('q8', '✅ 今の工夫がよく伝わります。ありがとうございます！', 'good');
+  }
+  if (id === 'q13') {
+    const hasNum = /[0-9０-９]/.test(v);
+    if (hasNum) showFeedback('q13', '🎯 数値が入っていますね！具体的な目標があると、検討がしやすくなります。', 'good');
+    else        showFeedback('q13', '💬 感覚的な表現でも大丈夫です。数値があるとさらに伝わりやすいですよ！', 'tip');
+  }
+}
+
+function onIdeaInput() {
+  const v = getVal('q10');
+  if (!v) { hideFeedback('q10'); return; }
+  const len = v.length;
+  if (len < 20)      showFeedback('q10', '✏️ もう少し詳しく教えてください。どんなアイデアでも歓迎します！', 'neutral');
+  else if (len < 80) showFeedback('q10', '📝 いい感じです！もう少し具体的なイメージを加えると、さらに伝わりやすくなります。', 'tip');
+  else               showFeedback('q10', '✅ 素晴らしいアイデアですね！具体的で伝わりやすいです。', 'good');
+}
+
+// ============================================================
+//  テキスト生成（メール本文用）
+// ============================================================
+function buildText() {
+  const q6v  = getQ6Values();
+  const q9v  = getChecks('q9');
+  const q12v = getQ12Values();
+  const endTime = new Date();
+  const diffMs  = startTime ? endTime - startTime : 0;
+  const mins    = Math.floor(diffMs / 60000);
+  const secs    = Math.floor((diffMs % 60000) / 1000);
+  const elapsed = startTime ? `${mins}分${secs}秒` : '不明';
+  const lines = [
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '　医療をよくするアイデア提案フォーム　',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '',
+　　'【研究参加同意】',
+　　`私、${getVal('q2') || '（氏名未記入）'}は、本研究の目的を理解し、参加に同意します。`,
+　　'',
+    '【基本情報】',
+    `所属部署　　　：${getVal('q1') || '（未選択）'}`,
+    `氏　　名　　　：${getVal('q2') || '（未記入）'}`,
+    `メールアドレス：${getVal('q2b') || '（未記入）'}`,
+    `職　　種　　　：${getRadio('q3') || '（未選択）'}`,
+    '',
+    '【P：現場の困りごと・背景】',
+    `困っている対象：${getRadio('q4') || '（未選択）'}`,
+    `発生頻度　　　：${getRadio('q5') || '（未選択）'}`,
+    `困りごと・影響：${q6v.join(' / ') || '（未選択）'}`,
+    `具体的な場面　：${getVal('q7') || '（未記入）'}`,
+    '',
+    '【C：今の対応とその限界】',
+    `現在の対応　　　　：${getVal('q8') || '（未記入）'}`,
+    `うまくいっていない点：${q9v.length ? q9v.join(' / ') : '特になし'}`,
+    '',
+    '【I：アイデア・ひらめき】',
+    `アイデア内容：${getVal('q10') || '（未記入）'}`,
+    `カテゴリー　：${getRadio('q11') || '（未選択）'}`,
+    '',
+    '【O：期待できる効果】',
+    `期待される改善：${q12v.join(' / ') || '（未選択）'}`,
+    `改善の規模感　：${getVal('q13') || '（未記入）'}`,
+    '',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    `送信日時　　　　：${endTime.toLocaleString('ja-JP')}`,
+    `レポート作成時間：${elapsed}`,
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+  ];
+  const sq1v = getSurveyRadio('sq1');
+  if (sq1v !== '（未回答）') {
+    lines.splice(lines.length - 1, 0,
+      '',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      '　アンケート回答　',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      '',
+      `SQ1．使いやすさ　　　　　：${getSurveyRadio('sq1')}`,
+      `SQ2．整理・具体化への貢献：${getSurveyRadio('sq2')}`,
+      `SQ3．役立った部分　　　　：${getSurveyChecks('sq3')}`,
+      `SQ4．入力の手間　　　　　：${getSurveyRadio('sq4')}`,
+      `SQ5．継続使用意向　　　　：${getSurveyRadio('sq5')}`,
+      `SQ6．改善点　　　　　　　：${getVal('sq6') || '（記入なし）'}`,
+      '',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      '　SUS（システムユーザビリティスケール）　',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      '',
+      `SUS1．頻繁に使いたい　　　　：${getSurveyRadio('sus1')}`,
+      `SUS2．不必要に複雑　　　　　：${getSurveyRadio('sus2')}`,
+      `SUS3．使いやすい　　　　　　：${getSurveyRadio('sus3')}`,
+      `SUS4．サポートが必要　　　　：${getSurveyRadio('sus4')}`,
+      `SUS5．機能がまとまっている　：${getSurveyRadio('sus5')}`,
+      `SUS6．一貫性がない　　　　　：${getSurveyRadio('sus6')}`,
+      `SUS7．すぐ使いこなせる　　　：${getSurveyRadio('sus7')}`,
+      `SUS8．使いにくい　　　　　　：${getSurveyRadio('sus8')}`,
+      `SUS9．自信を持てる　　　　　：${getSurveyRadio('sus9')}`,
+      `SUS10．覚えることが多かった：${getSurveyRadio('sus10')}`,
+      '',
+      `【SUSスコア合計】${getSusLabel(calculateSusScore())}`,
+      ''
+    );
+  }
+  return lines.join('\n');
+}
+
+// ============================================================
+//  CSV生成
+// ============================================================
+function escapeCSV(v) {
+  if (v == null) v = '';
+  v = String(v);
+  if (v.includes('"') || v.includes(',') || v.includes('\n') || v.includes('\r')) {
+    return '"' + v.replace(/"/g, '""') + '"';
+  }
+  return v;
+}
+
+function buildCsvText() {
+  const now = new Date();
+  const submissionId = now.toISOString().replace(/[-:T.Z]/g, '').slice(0, 15);
+  const submittedAt  = now.toLocaleString('ja-JP');
+  const q6v  = getQ6Values();
+  const q9v  = getChecks('q9');
+  const q12v = getQ12Values();
+  const diffMs = startTime ? now - startTime : 0;
+  const mins   = Math.floor(diffMs / 60000);
+  const secs   = Math.floor((diffMs % 60000) / 1000);
+  const elapsed = startTime ? `${mins}分${secs}秒` : '不明';
+  const rows = [['submissionid','submittedat','fieldname','value'].join(',')];
+  function addRow(fieldName, value) {
+    rows.push([escapeCSV(submissionId), escapeCSV(submittedAt), escapeCSV(fieldName), escapeCSV(value)].join(','));
+  }
+  addRow('q1_department',      getVal('q1'));
+  addRow('q2_name',            getVal('q2'));
+  addRow('q2b_email',          getVal('q2b'));
+  addRow('q3_occupation',      getRadio('q3'));
+  addRow('q4_who_suffers',     getRadio('q4'));
+  addRow('q5_frequency',       getRadio('q5'));
+  if (q6v.length > 0) { q6v.forEach((v, idx) => addRow(`q6_problem_${idx+1}`, v)); }
+  else addRow('q6_problem_1', '');
+  addRow('q7_scene',           getVal('q7'));
+  addRow('q8_current_workaround', getVal('q8'));
+  if (q9v.length > 0) { q9v.forEach((v, idx) => addRow(`q9_limitation_${idx+1}`, v)); }
+  else addRow('q9_limitation_1', '');
+  addRow('q10_idea',           getVal('q10'));
+  addRow('q11_category',       getRadio('q11'));
+  if (q12v.length > 0) { q12v.forEach((v, idx) => addRow(`q12_outcome_${idx+1}`, v)); }
+  else addRow('q12_outcome_1', '');
+  addRow('q13_expected_improvement', getVal('q13'));
+  addRow('report_creation_time', elapsed);
+  addRow('sq1_usability',    getSurveyRadio('sq1'));
+  addRow('sq2_structuring',  getSurveyRadio('sq2'));
+  addRow('sq3_helpful',      getSurveyChecks('sq3'));
+  addRow('sq4_effort',       getSurveyRadio('sq4'));
+  addRow('sq5_reuse',        getSurveyRadio('sq5'));
+  addRow('sq6_improvement',  getVal('sq6'));
+  for (let i = 1; i <= 10; i++) addRow(`sus${i}`, getSurveyRadio(`sus${i}`));
+  const susScore = calculateSusScore();
+  addRow('sus_score', susScore !== null ? susScore : '（未回答）');
+
+  return rows.join('\n');
+}
+
+// ============================================================
+//  メール送信
+// ============================================================
+function sendMail() {
+  const humanText = buildText();
+  const csvText   = buildCsvText();
+  const fullBody  = humanText + '\n\n\n--- CSV形式（システム取込用） ---\n' + csvText;
+  const subject = encodeURIComponent(`【アイデア提案】${getVal('q2')}（${getVal('q1')}）`);
+  const body    = encodeURIComponent(fullBody);
+  formCompleted = true;
+  window.location.href = `mailto:${MAIL_TO}?subject=${subject}&body=${body}`;
+}
+
+
+// ============================================================
+//  自動終了カウントダウン（sendMail後に呼び出す）
+// ============================================================
+function startCloseCountdown(seconds) {
+  let remaining = seconds;
+  const countdownEl = document.getElementById('close-countdown');
+  if (countdownEl) countdownEl.textContent = remaining;
+
+  const timer = setInterval(() => {
+    remaining--;
+    if (countdownEl) countdownEl.textContent = remaining;
+    if (remaining <= 0) {
+      clearInterval(timer);
+
+      // ① まず window.close() を試みる（スクリプトで開かれた場合に有効）
+      window.close();
+
+      // ② 300ms 後も閉じられなかった場合 → 終了画面を表示
+      setTimeout(() => {
+        const thankModal = document.getElementById('thankModal');
+        if (thankModal && thankModal.classList.contains('active')) {
+          thankModal.classList.remove('active');
+          closeThankModal();
+          showEndScreen();
+        }
+      }, 300);
+    }
+  }, 1000);
+}
+
+// ============================================================
+//  プレビュー表示
+// ============================================================
+function showPreview() {
+  const errs = STEP_REQUIRED[4]();
+  if (errs.length > 0) {
+    alert('⚠️ 以下の必須項目を確認してください：\n\n' + errs.join('\n'));
+    return;
+  }
+  document.getElementById('previewText').textContent = buildText();
+  const idea     = getVal('q10');
+  const who      = getRadio('q4');
+  const freq     = getRadio('q5');
+  const category = getRadio('q11');
+  const outcomes = getQ12Values();
+  if (idea && who && category && outcomes.length > 0) {
+    const picoText = [
+      `<b>P</b>（対象・背景）：${who}が${freq}`,
+      `<b>I</b>（介入・アイデア）：${idea.slice(0,120)}${idea.length>120?'…':''}`,
+      `<b>C</b>（比較・現状）：${getVal('q8') || '現在の対応'}`,
+      `<b>O</b>（期待する成果）：${outcomes.join('、')}`
+    ].join('<br><br>');
+    document.getElementById('picoContent').innerHTML = picoText;
+    document.getElementById('picoBox').style.display = 'block';
+  } else {
+    document.getElementById('picoBox').style.display = 'none';
+  }
+  document.getElementById('previewModal').classList.add('active');
+}
+
+function closePreviewModal() {
+  document.getElementById('previewModal').classList.remove('active');
+}
+
+// ============================================================
+//  感謝モーダル
+// ============================================================
+function showThankModal() {
+  const name  = getVal('q2');
+  const email = getVal('q2b');
+  document.getElementById('thank-name-label').textContent  = name;
+  document.getElementById('thank-reply-email').textContent = email;
+  document.getElementById('thankModal').classList.add('active');
+}
+function closeThankModal() {
+  document.getElementById('thankModal').classList.remove('active');
+}
+function closePreviewAndThank() {
+  closePreviewModal();
+  showThankModal();
+}
+
+// ============================================================
+//  新規アイデア・リセット
+// ============================================================
+function startNewIdea() {
+  closeThankModal();
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('ideaForm').reset();
+  document.querySelectorAll('.feedback-box').forEach(el => {
+    el.className = 'feedback-box'; el.textContent = '';
+  });
+  document.querySelectorAll('.radio-group label, .check-group label').forEach(lbl => {
+    lbl.classList.remove('selected');
+  });
+  document.querySelectorAll('.other-input-wrap').forEach(w => {
+    w.classList.remove('show');
+    const ta = w.querySelector('textarea');
+    if (ta) ta.value = '';
+  });
+  startTime = null;
+  showFormUI();
+  document.getElementById('endScreen').classList.remove('active');
+  showStep(0);
+  updateProgress();
+}
+
+// ============================================================
+//  終了画面
+// ============================================================
+function showEndScreen() {
+  if (!formCompleted) sendLog('abandoned_end_btn', currentStep+ 1);
+  hideFormUI();
+  document.getElementById('endScreen').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartFromEnd() {
+  document.getElementById('endScreen').classList.remove('active');
+  resetForm();
+}
+// ============================================================
+//  GAS トラッキング
+// ============================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbx5Cf97A3SUGcfb8F3l87unhhSgjoo7TGZ1ozyRdk2JFGlxmJF9SxQN06QtjtJbJ5RV/exec';
+
+const _urlParams  = new URLSearchParams(window.location.search);
+const SESSION_ID  = _urlParams.get('sid') || 'direct_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+const FORM_TYPE   = _urlParams.get('ft')  || 'A';
+
+let formCompleted = false;
+
+function sendLog(status, step) {
+  var payload = {
+    timestamp:  new Date().toISOString(),
+    form_type:  FORM_TYPE,
+    last_step:  step,
+    status:     status,
+    session_id: SESSION_ID
+  };
+  fetch(GAS_URL, {
+    method:    'POST',
+    body:      JSON.stringify(payload),
+    keepalive: true
+  }).catch(function() {});
+}
+
+sendLog('form_opened', 1);
+
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'hidden' && !formCompleted) {
+    sendLog('abandoned', currentStep + 1);
+  }
+});
+
+// ============================================================
+//  SUSスコア計算
+// ============================================================
+function getSusRadio(nm) {
+  const el = document.querySelector(`input[name="${nm}"]:checked`);
+  return el ? parseInt(el.value) : null;
+}
+function calculateSusScore() {
+  const scores = [];
+  for (let i = 1; i <= 10; i++) {
+    const v = getSusRadio('sus' + i);
+    if (v === null) return null;
+    scores.push(v);
+  }
+  let total = 0;
+  for (let i = 0; i < 10; i++) {
+    total += (i % 2 === 0) ? scores[i] - 1 : 5 - scores[i];
+  }
+  return total * 2.5;
+}
+function getSusLabel(score) {
+  if (score === null) return '（未回答）';
+  if (score >= 85) return `${score}点（A：卓越した使いやすさ）`;
+  if (score >= 80) return `${score}点（B：優れた使いやすさ）`;
+  if (score >= 68) return `${score}点（C：平均的・合格水準）`;
+  if (score >= 51) return `${score}点（D：改善が必要）`;
+  return `${score}点（F：使いにくい）`;
+}
+
+// ============================================================
+//  アンケート用ヘルパー
+// ============================================================
+function getSurveyRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '（未回答）';
+}
+function getSurveyChecks(name) {
+  const els = document.querySelectorAll(`input[name="${name}"]:checked`);
+  return els.length > 0 ? Array.from(els).map(e => e.value).join(' / ') : '（未選択）';
+}
+function showSurveyFromPreview() {
+  closePreviewModal();
+  sendLog('completed', 5);
+  formCompleted = true;
+  sendMail();
+}
+  
+</script>
+
+<script>
+// ===== AI アシスト機能 =====
+const AI_MODEL = 'gemini-2.5-flash';
+const AI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+
+// ★ APIキーをここに設定してください（コード内埋め込み）
+const GEMINI_API_KEY = 'AIzaSyChGxQZWTFV4NEVrxt4tubdc-wfSHPhOnw';
+
+function getApiKey() {
+  return GEMINI_API_KEY;
+}
+
+function getContext() {
+  // ⚠️ 個人情報（氏名・メールアドレス）は一切取得しない
+  // APIに渡すのは Q7・Q8・Q10・Q13 と匿名属性（部署・職種・困りごと種別）のみ
+  const dept   = (document.getElementById('q1') || {}).value || '';
+  const role   = (document.querySelector('input[name="q3"]:checked') || {}).value || '';
+  const who    = (document.querySelector('input[name="q4"]:checked') || {}).value || '';
+  const freq   = (document.querySelector('input[name="q5"]:checked') || {}).value || '';
+  const q6vals = [...document.querySelectorAll('input[name="q6"]:checked')].map(e=>e.value).join('、');
+  const cat    = (document.querySelector('input[name="q11"]:checked') || {}).value || '';
+  // q2（氏名）・q2b（メール）は意図的に含めない
+  return {dept, role, who, freq, q6vals, cat};
+}
+
+function buildPrompt(qid) {
+  const ctx = getContext();
+  // ⚠️ 個人情報保護: q2(氏名)・q2b(メール)は絶対に参照しない
+  // APIへ送信するのは q7・q8・q10・q13 の入力内容のみ
+  const ALLOWED_IDS = ['q7', 'q8', 'q10', 'q13'];
+  const val = ALLOWED_IDS.includes(qid) ? ((document.getElementById(qid) || {}).value || '') : '';
+  const q7  = (document.getElementById('q7')  || {}).value || '';
+  const q8  = (document.getElementById('q8')  || {}).value || '';
+  const q10 = (document.getElementById('q10') || {}).value || '';
+
+  const base = `あなたは医療現場の改善・イノベーション支援の専門家です。
+病院スタッフが「医療をよくするアイデア提案フォーム」を記入しています。
+以下のコンテキストをふまえて、指定された入力欄の記述を具体的・簡潔にアシストしてください。
+
+【入力者の属性】
+- 所属部署：${ctx.dept || '未入力'}
+- 職種：${ctx.role || '未入力'}
+- 困っている対象：${ctx.who || '未入力'}
+- 発生頻度：${ctx.freq || '未入力'}
+- 困りごとの種類：${ctx.q6vals || '未入力'}
+- アイデアカテゴリ：${ctx.cat || '未入力'}`;
+
+  const prompts = {
+    q7: `${base}
+
+【Q7：困りごとの場面】の入力欄をアシストします。
+現在の入力：「${val}」
+Q7の質問：「具体的にどんな場面で困りますか？（いつ・どこで・誰が・何が起きるか）」
+
+上記コンテキストをふまえ、現場で実際に起きうる具体的な困りごとの場面を2〜3例、200字以内で提案してください。
+入力者の属性に合わせた内容にしてください。回答は提案文のみ、余計な前置きは不要です。`,
+
+    q8: `${base}
+
+【困りごとの場面（Q7）】：${q7}
+
+【Q8：今の対応】の入力欄をアシストします。
+現在の入力：「${val}」
+Q8の質問：「今はどのように工夫して対応していますか？」
+
+上記コンテキストをふまえ、現場でよく行われている暫定的な対応・工夫を2〜3例、200字以内で提案してください。
+回答は提案文のみ、余計な前置きは不要です。`,
+
+    q10: `${base}
+
+【困りごとの場面（Q7）】：${q7}
+【今の対応（Q8）】：${q8}
+
+【Q10：アイデア】の入力欄をアシストします。
+現在の入力：「${val}」
+Q10の質問：「こんなものがあれば解決しそう、というアイデアを教えてください」
+アイデアカテゴリ：${ctx.cat || '未選択'}
+
+上記コンテキストをふまえ、実現可能性のある改善アイデアを2〜3案、具体的・簡潔に（各40〜60字程度）提案してください。
+回答は提案文のみ、余計な前置きは不要です。`,
+
+    q13: `${base}
+
+【困りごとの場面（Q7）】：${q7}
+【今の対応（Q8）】：${q8}
+【アイデア（Q10）】：${q10}
+
+【Q13：期待される効果】の入力欄をアシストします。
+現在の入力：「${val}」
+Q13の質問：「どのくらい良くなりそうか、わかる範囲で教えてください（数値・体感どちらでも可）」
+
+上記のアイデアが実現した場合に期待できる効果を、具体的な数値（例：業務時間 X分短縮）や体感表現を混ぜて2〜3例、200字以内で提案してください。
+回答は提案文のみ、余計な前置きは不要です。`
+  };
+
+  return prompts[qid] || '';
+}
+
+async function aiAssist(qid) {
+  const apiKey = getApiKey();
+  if (!apiKey || apiKey === 'YOUR_API_KEY_HERE') {
+    alert('APIキーが設定されていません。\nHTMLファイル内の GEMINI_API_KEY を設定してください。');
+    return;
+  }
+
+  const btn = document.querySelector(`#ai-panel-${qid}`).previousElementSibling;
+  const panel = document.getElementById(`ai-panel-${qid}`);
+  const body  = document.getElementById(`ai-body-${qid}`);
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="ai-loading"></span> 生成中...';
+  panel.classList.remove('show');
+
+  const prompt = buildPrompt(qid);
+  const url = `${AI_API_BASE}${AI_MODEL}:generateContent?key=${apiKey}`;
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.7, maxOutputTokens: 512 }
+      })
+    });
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error.message);
+
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '（応答なし）';
+    body.textContent = text;
+    panel.classList.add('show');
+  } catch(e) {
+    body.textContent = `⚠️ エラー: ${e.message}`;
+    panel.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ AIにアシストしてもらう';
+  }
+}
+
+function aiApply(qid, append) {
+  const ta   = document.getElementById(qid);
+  const body = document.getElementById(`ai-body-${qid}`);
+  if (!ta || !body) return;
+  const text = body.textContent.trim();
+  if (append && ta.value.trim()) {
+    ta.value = ta.value.trim() + '\n\n' + text;
+  } else {
+    ta.value = text;
+  }
+  ta.dispatchEvent(new Event('input'));
+  aiDismiss(qid);
+}
+
+function aiDismiss(qid) {
+  const panel = document.getElementById(`ai-panel-${qid}`);
+  if (panel) panel.classList.remove('show');
+}
+</script>
+
+</body>
+</html>
